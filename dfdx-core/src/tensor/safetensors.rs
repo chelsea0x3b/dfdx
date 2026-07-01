@@ -13,11 +13,9 @@ impl<S: Shape, E: Dtype, D: CopySlice<E>, T> Tensor<S, E, D, T> {
         let tensor_view = tensors.tensor(key)?;
         let v = tensor_view.data();
         let num_bytes = std::mem::size_of::<E>();
-        assert_eq!(
-            tensor_view.shape(),
-            self.shape.concrete().into(),
-            "SafeTensors shape did not match tensor shape"
-        );
+        if tensor_view.shape() != self.shape.concrete().into() {
+            return Err(SafeTensorError::InvalidShape); // Returning InvalidShape to prevent panics
+        }
         if (v.as_ptr() as usize) % num_bytes == 0 {
             // SAFETY This is safe because we just checked that this
             // was correctly aligned.
