@@ -4,18 +4,22 @@ use safetensors::tensor::{SafeTensorError, SafeTensors};
 use std::vec::Vec;
 
 impl<S: Shape, E: Dtype, D: CopySlice<E>, T> Tensor<S, E, D, T> {
-    /// Loads data from the [SafeTensors] `Storage<E>` with the given `key`
+    /// Loads data from the [SafeTensors] `Storage<E>` with the given `key`.
+    ///
+    /// Returns [SafeTensorError::TensorInvalidInfo] without modifying the tensor
+    /// if the stored shape differs from the destination shape.
     pub fn load_safetensor(
         &mut self,
         tensors: &SafeTensors,
         key: &str,
     ) -> Result<(), SafeTensorError> {
         let tensor_view = tensors.tensor(key)?;
+        if tensor_view.shape() != self.shape.concrete().as_ref() {
+            return Err(SafeTensorError::TensorInvalidInfo);
+        }
+
         let v = tensor_view.data();
         let num_bytes = std::mem::size_of::<E>();
-        if tensor_view.shape() != self.shape.concrete().into() {
-            return Err(SafeTensorError::InvalidShape); // Returning InvalidShape to prevent panics
-        }
         if (v.as_ptr() as usize) % num_bytes == 0 {
             // SAFETY This is safe because we just checked that this
             // was correctly aligned.
