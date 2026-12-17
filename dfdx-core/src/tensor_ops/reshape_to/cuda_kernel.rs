@@ -3,7 +3,7 @@ use crate::{
     tensor::{launch_cfg, Cuda, Error, Tensor},
 };
 use cudarc::{
-    driver::{DeviceSlice, LaunchAsync},
+    driver::LaunchAsync,
     nvrtc::{compile_ptx_with_opts, CompileOptions},
     types::CudaTypeName,
 };
@@ -79,7 +79,8 @@ impl<E: Dtype + CudaTypeName> super::ReshapeKernel<E> for Cuda {
         }
         let bwd_fn = self.dev.get_func(&module, "reshape_bwd").unwrap();
 
-        let numel = grad_inp.len();
+        // Broadcast elements share storage, but each contributes to the input gradient.
+        let numel = inp.shape.num_elements();
 
         let mut info = Vec::with_capacity(Src::NUM_DIMS * 2 + Dst::NUM_DIMS * 2);
         info.extend(inp.shape.concrete());

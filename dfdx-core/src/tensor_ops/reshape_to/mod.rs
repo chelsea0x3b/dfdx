@@ -225,6 +225,21 @@ mod tests {
     }
 
     #[test]
+    fn test_reshape_broadcasted_backward() {
+        let dev = TestDevice::default();
+        let a = dev.tensor([1., 2.]).to_dtype::<TestDtype>();
+        let flat = a
+            .leaky_trace()
+            .broadcast::<Rank2<3, 2>, Axis<0>>()
+            .reshape::<Rank1<6>>();
+        let weights = dev.tensor([1., 2., 3., 4., 5., 6.]).to_dtype::<TestDtype>();
+        let grads = (flat * weights).sum().backward();
+
+        // Each input receives the weights from its column across all three rows.
+        assert_close_to_literal!(grads.get(&a), [9., 12.]);
+    }
+
+    #[test]
     fn test_contiguous() {
         let dev: TestDevice = Default::default();
 
