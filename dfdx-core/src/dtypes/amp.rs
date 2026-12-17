@@ -229,6 +229,10 @@ impl<F: num_traits::ToPrimitive> num_traits::ToPrimitive for AMP<F> {
 
 impl<F: crate::shapes::Unit> crate::shapes::Unit for AMP<F> {
     const ONE: Self = AMP(F::ONE);
+
+    fn accumulate_grad(&mut self, grad: Self) {
+        self.0.accumulate_grad(grad.0);
+    }
 }
 
 impl<F: crate::shapes::Dtype> crate::shapes::Dtype for AMP<F> {}

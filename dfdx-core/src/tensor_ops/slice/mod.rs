@@ -172,6 +172,36 @@ mod tests {
     }
 
     #[test]
+    fn test_slice_backward_preserves_other_gradients() {
+        let dev = TestDevice::default();
+        let a = dev.tensor([1., 2., 3., 4.]).to_dtype::<TestDtype>();
+
+        let middle = a.leaky_trace().slice((1..3,)).sum::<Rank0, _>();
+        let full = a.leaky_trace().square().sum::<Rank0, _>();
+        let grads = (middle + full).backward();
+        assert_close_to_literal!(grads.get(&a), [2., 5., 7., 8.]);
+    }
+
+    #[test]
+    fn test_slice_backward_accumulates_broadcast_rows() {
+        let dev = TestDevice::default();
+        let a = dev.tensor([1., 2., 3., 4.]).to_dtype::<TestDtype>();
+        let rows = a.leaky_trace().broadcast::<Rank2<3, 4>, _>();
+        let grads = rows.slice((.., 1..3)).sum().backward();
+        assert_close_to_literal!(grads.get(&a), [0., 3., 3., 0.]);
+    }
+
+    #[test]
+    fn test_cpu_slice_non_numeric_units() {
+        fn tail<E: Unit>(t: Tensor<Rank1<3>, E, Cpu>) -> Vec<E> {
+            t.slice((1..,)).as_vec()
+        }
+
+        let mask = Cpu::default().tensor([true, false, true]);
+        assert_eq!(tail(mask), [false, true]);
+    }
+
+    #[test]
     fn test_slice_backward() {
         let dev = TestDevice::default();
         let a = dev

@@ -42,7 +42,7 @@ impl<E: Unit> SliceKernel<E> for Cpu {
         let view = &mut grad_inp[start_idx..];
 
         while let Some((inp_i, o)) = inp_idx.next().zip(out_iter.next()) {
-            view[inp_i] = *o;
+            view[inp_i].accumulate_grad(*o);
         }
 
         Ok(())
