@@ -174,6 +174,7 @@ mod huber_error;
 mod ln;
 mod log_softmax;
 mod logsumexp_to;
+mod map;
 mod matmul;
 mod max_to;
 mod maximum;
