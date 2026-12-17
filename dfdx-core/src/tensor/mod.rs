@@ -155,6 +155,7 @@ pub mod safetensors;
 mod tensorlike;
 mod unique_id;
 
+mod display;
 pub(crate) mod storage_traits;
 mod tensor_impls;
 
