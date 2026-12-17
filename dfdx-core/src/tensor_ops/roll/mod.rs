@@ -73,10 +73,11 @@ impl<S: Shape, E: Dtype, D: RollKernel<E>, T: Tape<E, D>> Roll for Tensor<S, E, 
     where
         S: HasAxes<Ax>,
     {
-        let op = RollOp {
-            axis: Ax::as_array()[0] as usize,
-            amount,
-        };
+        let axis = Ax::as_array()[0] as usize;
+        let size = self.shape().concrete()[axis];
+        // Reduce before adding to an index in the forward and backward kernels.
+        let amount = amount.checked_rem(size).unwrap_or(0);
+        let op = RollOp { axis, amount };
         let (t, mut tape) = self.split_tape();
         let out = t.device.forward(op, &t)?;
         let inp_ghost = t.ghost();
@@ -95,6 +96,17 @@ impl<S: Shape, E: Dtype, D: RollKernel<E>, T: Tape<E, D>> Roll for Tensor<S, E, 
 mod tests {
     use super::*;
     use crate::{shapes::*, tensor_ops::*, tests::*};
+
+    #[test]
+    fn roll_max_shift() {
+        let dev: TestDevice = Default::default();
+        let x = dev.tensor([1.0, 2.0, 3.0]).to_dtype::<TestDtype>();
+        let y = x.leaky_trace().roll::<Axis<0>>(usize::MAX);
+        assert_close_to_literal!(y, [1.0, 2.0, 3.0]);
+        let weights = dev.tensor([1.0, 2.0, 3.0]).to_dtype::<TestDtype>();
+        let grads = (y * weights).sum().backward();
+        assert_close_to_literal!(grads.get(&x), [1.0, 2.0, 3.0]);
+    }
 
     #[test]
     fn test_roll_3d_axis_2() {
