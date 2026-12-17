@@ -182,10 +182,14 @@ fn read_header<R: Read, E: NumpyDtype>(r: &mut R, shape: &[usize]) -> Result<End
     let mut i = 0;
     i = expect(&header, i, b"{'descr': '")?;
 
-    let endian = match header[i] {
+    let endian = match *header
+        .get(i)
+        .ok_or_else(|| io::Error::from(io::ErrorKind::UnexpectedEof))?
+    {
         b'>' => Endian::Big,
         b'<' => Endian::Little,
         b'=' => Endian::Native,
+        b'|' if matches!(E::NUMPY_DTYPE_STR, "i1" | "u1") => Endian::Native,
         _ => return Err(NpyError::InvalidAlignment),
     };
     i += 1;
@@ -207,7 +211,11 @@ fn read_header<R: Read, E: NumpyDtype>(r: &mut R, shape: &[usize]) -> Result<End
 
 fn expect(buf: &[u8], i: usize, chars: &[u8]) -> Result<usize, NpyError> {
     for (offset, &c) in chars.iter().enumerate() {
-        if buf[i + offset] != c {
+        if *buf
+            .get(i + offset)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::UnexpectedEof))?
+            != c
+        {
             let expected = chars.to_vec();
             let found = buf[i..i + offset + 1].to_vec();
             let expected_str = String::from_utf8(expected.clone())?;
@@ -577,6 +585,23 @@ mod tests {
     use tempfile::NamedTempFile;
 
     #[test]
+    fn truncated_header_fields_return_eof() {
+        let header = b"{'descr': '<f4', 'fortran_order': False, 'shape': (2,), }";
+        for len in 0..header.len() {
+            let mut bytes = b"\x93NUMPY\x01\x00".to_vec();
+            bytes.extend_from_slice(&(len as u16).to_le_bytes());
+            bytes.extend_from_slice(&header[..len]);
+            assert!(
+                matches!(
+                    read_header::<_, f32>(&mut &bytes[..], &[2]),
+                    Err(NpyError::IoError(e)) if e.kind() == io::ErrorKind::UnexpectedEof
+                ),
+                "header length {len}"
+            );
+        }
+    }
+
+    #[test]
     fn test_0d_f32_save() {
         let dev: TestDevice = Default::default();
 
@@ -745,6 +770,34 @@ mod tests {
                 101, 39, 58, 32, 40, 41, 44, 32, 125, 32, 32, 32, 32, 32, 32, 32, 32, 10, 0
             ]
         );
+    }
+
+    #[test]
+    fn read_numpy_byte_order_independent_integers() {
+        // NumPy uses '|' when the dtype has no byte order.
+        fn scalar(dtype: &str) -> Vec<u8> {
+            let mut bytes = b"\x93NUMPY\x01\x00\x76\x00".to_vec();
+            write!(
+                bytes,
+                "{{'descr': '|{dtype}', 'fortran_order': False, 'shape': (), }}"
+            )
+            .unwrap();
+            bytes.resize(127, b' ');
+            bytes.extend_from_slice(&[b'\n', 255]);
+            bytes
+        }
+        assert_eq!(
+            read_from_npy::<_, u8>(&mut &scalar("u1")[..], &[]).unwrap(),
+            [255]
+        );
+        assert_eq!(
+            read_from_npy::<_, i8>(&mut &scalar("i1")[..], &[]).unwrap(),
+            [-1]
+        );
+        assert!(matches!(
+            read_header::<_, f32>(&mut &scalar("f4")[..], &[]),
+            Err(NpyError::InvalidAlignment)
+        ));
     }
 
     #[test]

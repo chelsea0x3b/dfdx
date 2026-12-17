@@ -148,7 +148,7 @@ pub(crate) mod numpy;
 #[cfg(feature = "webgpu")]
 pub(crate) mod webgpu;
 #[cfg(feature = "numpy")]
-pub use numpy::NumpyDtype;
+pub use numpy::{NpyError, NpzError, NumpyDtype};
 mod error;
 #[cfg(feature = "safetensors")]
 pub mod safetensors;
