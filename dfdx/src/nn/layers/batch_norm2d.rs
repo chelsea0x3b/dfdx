@@ -118,12 +118,12 @@ impl<Batch: Dim, C: Dim, H: Dim, W: Dim, E: Dtype, D: Device<E>, T: Tape<E, D>>
 
 impl<C: Dim, E: Dtype, D: Device<E>> BatchNorm2D<C, E, D> {
     /// generic batchnorm forward for training
-    fn train_fwd<S: Shape, T: Tape<E, D>, Ax: Axes>(
+    fn train_fwd<S, T: Tape<E, D>, Ax: Axes>(
         &mut self,
         x: Tensor<S, E, D, T>,
     ) -> Result<Tensor<S, E, D, T>, crate::tensor::Error>
     where
-        S: HasAxes<Ax> + ReduceShapeTo<(C,), Ax>,
+        S: Shape + HasAxes<Ax> + ReduceShapeTo<(C,), Ax>,
     {
         let n = <S as HasAxes<Ax>>::size(x.shape()) as f64;
         let shape = *x.shape();
