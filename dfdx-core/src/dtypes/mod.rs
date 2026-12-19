@@ -46,6 +46,13 @@ pub trait Unit:
     + SafeTensorsDtype
 {
     const ONE: Self;
+
+    /// Combines gradients in operations that also support non-numeric units.
+    /// Numeric units should add the contribution to the existing gradient.
+    /// The default preserves assignment for units without arithmetic.
+    fn accumulate_grad(&mut self, grad: Self) {
+        *self = grad;
+    }
 }
 
 macro_rules! unit {
@@ -53,6 +60,10 @@ macro_rules! unit {
         impl SafeZeros for $type {}
         impl Unit for $type {
             const ONE: Self = $one;
+
+            fn accumulate_grad(&mut self, grad: Self) {
+                *self += grad;
+            }
         }
     };
 }
@@ -71,9 +82,13 @@ unit!(u64, 1);
 unit!(i64, 1);
 unit!(u128, 1);
 unit!(i128, 1);
-unit!(bool, true);
 #[cfg(feature = "f16")]
 unit!(f16, f16::ONE);
+
+impl SafeZeros for bool {}
+impl Unit for bool {
+    const ONE: Self = true;
+}
 
 /// Represents something that has a [Unit].
 pub trait HasUnitType {
