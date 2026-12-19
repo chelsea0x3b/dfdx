@@ -20,11 +20,11 @@ use crate::{shapes::*, tensor::*};
 /// # let t: Tensor<Rank3<2, 3, 5>, f32, _> = dev.zeros();
 /// let _ = t.log_softmax::<Axes2<0, 2>>();
 /// ```
-pub fn log_softmax<Ax: Axes, S: Shape, E: Dtype, D: Device<E>, T: Tape<E, D>>(
+pub fn log_softmax<Ax: Axes, S, E: Dtype, D: Device<E>, T: Tape<E, D>>(
     t: Tensor<S, E, D, T>,
 ) -> Tensor<S, E, D, T>
 where
-    S: ReduceShape<Ax>,
+    S: Shape + ReduceShape<Ax>,
 {
     t.log_softmax::<Ax>()
 }

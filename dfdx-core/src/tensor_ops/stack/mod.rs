@@ -110,7 +110,7 @@ impl<D1: Dim, D2: Dim, D3: Dim, D4: Dim, New: Dim> AddDim<New> for (D1, D2, D3, 
 }
 
 pub trait StackKernel<E: Dtype>: Storage<E> {
-    fn forward<S: Shape, Num: Dim>(
+    fn forward<S, Num: Dim>(
         &self,
         num: Num,
         inp: &[Tensor<S, E, Self>],
@@ -120,7 +120,7 @@ pub trait StackKernel<E: Dtype>: Storage<E> {
     fn backward(&self, grad_inp: Vec<&mut Self::Vec>, grad_out: &Self::Vec) -> Result<(), Error>;
 }
 
-fn try_stack<S: Shape, E: Dtype, D: StackKernel<E>, T, Items>(
+fn try_stack<S, E: Dtype, D: StackKernel<E>, T, Items>(
     items: Items,
 ) -> Result<Tensor<S::Larger, E, D, T>, crate::tensor::Error>
 where
