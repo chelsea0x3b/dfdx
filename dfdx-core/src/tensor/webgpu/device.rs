@@ -145,8 +145,8 @@ impl Webgpu {
         let adapter = Arc::new(adapter);
         let descriptor = DeviceDescriptor {
             label: None,
-            features: Features::default() | Features::SPIRV_SHADER_PASSTHROUGH,
-            limits: Default::default(),
+            required_features: Features::default() | Features::SPIRV_SHADER_PASSTHROUGH,
+            required_limits: Default::default(),
         };
         let (dev, queue) =
             futures_lite::future::block_on(adapter.request_device(&descriptor, None))?;
