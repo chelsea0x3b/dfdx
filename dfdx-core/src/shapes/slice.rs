@@ -73,10 +73,8 @@ impl SliceShape<()> for () {
     }
 }
 
-use super::broadcasts::length;
-
 macro_rules! slice_shape {
-    ([$($dim:ident)*] [$($range:ident)*] [$($idx:tt)*]) => {
+    ($rank:literal, [$($dim:ident)*] [$($range:ident)*] [$($idx:tt)*]) => {
         impl<$($dim: Dim),*, $($range: RangeBounds<usize>),*> SliceShape<($($range,)*)> for ($($dim,)*)
         where
             $($dim: SliceDim<$range>),*
@@ -93,7 +91,7 @@ macro_rules! slice_shape {
             }
         }
 
-        impl<$($range: RangeBounds<usize>),*> SliceShape<($($range,)*)> for [usize; {length!($($range)*)}]
+        impl<$($range: RangeBounds<usize>),*> SliceShape<($($range,)*)> for [usize; $rank]
         where
             $(usize: SliceDim<$range>),*
         {
@@ -111,9 +109,9 @@ macro_rules! slice_shape {
     }
 }
 
-slice_shape!([D1][R1][0]);
-slice_shape!([D1 D2] [R1 R2] [0 1]);
-slice_shape!([D1 D2 D3] [R1 R2 R3] [0 1 2]);
-slice_shape!([D1 D2 D3 D4] [R1 R2 R3 R4] [0 1 2 3]);
-slice_shape!([D1 D2 D3 D4 D5] [R1 R2 R3 R4 R5] [0 1 2 3 4]);
-slice_shape!([D1 D2 D3 D4 D5 D6] [R1 R2 R3 R4 R5 R6] [0 1 2 3 4 5]);
+slice_shape!(1, [D1][R1][0]);
+slice_shape!(2, [D1 D2] [R1 R2] [0 1]);
+slice_shape!(3, [D1 D2 D3] [R1 R2 R3] [0 1 2]);
+slice_shape!(4, [D1 D2 D3 D4] [R1 R2 R3 R4] [0 1 2 3]);
+slice_shape!(5, [D1 D2 D3 D4 D5] [R1 R2 R3 R4 R5] [0 1 2 3 4]);
+slice_shape!(6, [D1 D2 D3 D4 D5 D6] [R1 R2 R3 R4 R5 R6] [0 1 2 3 4 5]);

@@ -16,14 +16,10 @@ use crate::prelude::{Shape, Unit};
 ///     - Negative values shift the diagonal in the `+M/-N` direction
 pub fn triangle_mask<S: Shape, E: Unit>(data: &mut [E], shape: &S, upper: bool, offset: isize) {
     // Get the shape of the last two axes.
-    let [num_rows, num_cols] = [
-        (S::NUM_DIMS > 1)
-            .then(|| shape.concrete()[S::NUM_DIMS - 2])
-            .unwrap_or(1),
-        (S::NUM_DIMS > 0)
-            .then(|| shape.concrete()[S::NUM_DIMS - 1])
-            .unwrap_or(1),
-    ];
+    let dims = shape.concrete();
+    let mut axes = dims.as_ref().iter().rev().copied();
+    let num_cols = axes.next().unwrap_or(1);
+    let num_rows = axes.next().unwrap_or(1);
     let mat_size = num_rows * num_cols;
 
     // Get the first 2D matrix in this data. This will be copied to each subsequent matrix.

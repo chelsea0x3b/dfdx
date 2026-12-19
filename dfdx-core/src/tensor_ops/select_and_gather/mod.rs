@@ -11,14 +11,14 @@ mod webgpu_kernel;
 use crate::{shapes::*, tensor::*};
 
 pub trait ReplaceDimKernel<E: Dtype>: Storage<E> + Storage<usize> {
-    fn forward<Src: Shape, Dst: Shape, Idx: Shape>(
+    fn forward<Src, Dst: Shape, Idx: Shape>(
         &self,
         inp: &Tensor<Src, E, Self>,
         idx: &Tensor<Idx, usize, Self>,
     ) -> Result<Tensor<Dst, E, Self>, Error>
     where
         Src: ReplaceDimTo<Dst, Idx>;
-    fn backward<Src: Shape, Dst: Shape, Idx: Shape>(
+    fn backward<Src, Dst: Shape, Idx: Shape>(
         &self,
         inp: &Tensor<Src, E, Self>,
         grad_inp: &mut <Self as Storage<E>>::Vec,
@@ -31,14 +31,14 @@ pub trait ReplaceDimKernel<E: Dtype>: Storage<E> + Storage<usize> {
 }
 
 pub trait RemoveDimKernel<E: Dtype>: Storage<E> + Storage<usize> {
-    fn forward<Src: Shape, Dst: Shape, Idx: Shape>(
+    fn forward<Src, Dst: Shape, Idx: Shape>(
         &self,
         inp: &Tensor<Src, E, Self>,
         idx: &Tensor<Idx, usize, Self>,
     ) -> Result<Tensor<Dst, E, Self>, Error>
     where
         Src: RemoveDimTo<Dst, Idx>;
-    fn backward<Src: Shape, Dst: Shape, Idx: Shape>(
+    fn backward<Src, Dst: Shape, Idx: Shape>(
         &self,
         inp: &Tensor<Src, E, Self>,
         grad_inp: &mut <Self as Storage<E>>::Vec,
