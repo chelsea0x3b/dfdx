@@ -7,13 +7,13 @@ use crate::{
 use num_traits::Float;
 
 impl<E: Dtype + Float> super::MaxReduceKernel<E> for Cpu {
-    fn forward<Src: Shape, Dst: Shape, Ax: Axes>(
+    fn forward<Src, Dst: Shape, Ax: Axes>(
         &self,
         dst: Dst,
         inp: &Tensor<Src, E, Self>,
     ) -> Result<Tensor<Dst, E, Self>, Error>
     where
-        Src: ReduceShapeTo<Dst, Ax>,
+        Src: Shape + ReduceShapeTo<Dst, Ax>,
     {
         let mut out = self.try_zeros_like(&dst)?;
         if Dst::NUM_DIMS == 0 {
@@ -38,7 +38,7 @@ impl<E: Dtype + Float> super::MaxReduceKernel<E> for Cpu {
         Ok(out)
     }
 
-    fn backward<Src: Shape, Dst: Shape, Ax: Axes>(
+    fn backward<Src, Dst: Shape, Ax: Axes>(
         &self,
         inp: &Tensor<Src, E, Self>,
         grad_inp: &mut Self::Vec,
@@ -46,7 +46,7 @@ impl<E: Dtype + Float> super::MaxReduceKernel<E> for Cpu {
         grad_out: &Self::Vec,
     ) -> Result<(), Error>
     where
-        Src: ReduceShapeTo<Dst, Ax>,
+        Src: Shape + ReduceShapeTo<Dst, Ax>,
     {
         let num_elems_reduced = <Src as HasAxes<Ax>>::size(&inp.shape);
 
