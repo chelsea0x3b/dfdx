@@ -8,7 +8,7 @@ use crate::prelude::*;
 ///
 /// Generics:
 /// - `Vocab`: The size of the vocabulary, inputs integer values must be between
-///    0 and Vocab;
+///   0 and Vocab.
 /// - `Model`: The "output" size of vectors & matrices which are the vectors being selected.
 ///
 /// # Examples
