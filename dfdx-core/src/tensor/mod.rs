@@ -134,7 +134,7 @@
 //!
 //! 1. Call [Cache::empty_cache()], which will empty out all of the saved allocations.
 //! 2. Disable the cache entirely by calling [Cache::disable_cache()]. This will
-//! empty out any existing allocations and prevent any new ones from being cached.
+//!    empty out any existing allocations and prevent any new ones from being cached.
 
 pub(crate) mod cache;
 pub(crate) mod cpu;
@@ -148,7 +148,7 @@ pub(crate) mod numpy;
 #[cfg(feature = "webgpu")]
 pub(crate) mod webgpu;
 #[cfg(feature = "numpy")]
-pub use numpy::NumpyDtype;
+pub use numpy::{NpyError, NpzError, NumpyDtype};
 mod error;
 #[cfg(feature = "safetensors")]
 pub mod safetensors;
