@@ -131,7 +131,7 @@ impl<S: Shape, E: Unit, T> Tensor<S, E, Cpu, T> {
     }
 
     #[inline]
-    pub(crate) fn iter(&self) -> StridedRefIter<S, E> {
+    pub(crate) fn iter(&self) -> StridedRefIter<'_, S, E> {
         StridedRefIter {
             data: self.data.as_ref(),
             index: NdIndex::new(self.shape, self.strides),
@@ -139,7 +139,7 @@ impl<S: Shape, E: Unit, T> Tensor<S, E, Cpu, T> {
     }
 
     #[inline]
-    pub(crate) fn iter_mut(&mut self) -> StridedMutIter<S, E> {
+    pub(crate) fn iter_mut(&mut self) -> StridedMutIter<'_, S, E> {
         StridedMutIter {
             data: &mut std::sync::Arc::make_mut(&mut self.data).data,
             index: NdIndex::new(self.shape, self.strides),
@@ -147,7 +147,7 @@ impl<S: Shape, E: Unit, T> Tensor<S, E, Cpu, T> {
     }
 
     #[inline]
-    pub(crate) fn iter_with_index(&self) -> StridedRefIndexIter<S, E> {
+    pub(crate) fn iter_with_index(&self) -> StridedRefIndexIter<'_, S, E> {
         StridedRefIndexIter {
             data: self.data.as_ref(),
             index: NdIndex::new(self.shape, self.strides),
@@ -155,7 +155,7 @@ impl<S: Shape, E: Unit, T> Tensor<S, E, Cpu, T> {
     }
 
     #[inline]
-    pub(crate) fn iter_mut_with_index(&mut self) -> StridedMutIndexIter<S, E> {
+    pub(crate) fn iter_mut_with_index(&mut self) -> StridedMutIndexIter<'_, S, E> {
         StridedMutIndexIter {
             data: &mut std::sync::Arc::make_mut(&mut self.data).data,
             index: NdIndex::new(self.shape, self.strides),
@@ -171,7 +171,10 @@ pub(crate) trait LendingIterator {
 }
 
 impl<'q, S: Shape, E> LendingIterator for StridedRefIter<'q, S, E> {
-    type Item<'a> = &'a E where Self: 'a;
+    type Item<'a>
+        = &'a E
+    where
+        Self: 'a;
     #[inline(always)]
     fn next(&'_ mut self) -> Option<Self::Item<'_>> {
         self.index.next().map(|i| &self.data[i])
@@ -179,7 +182,10 @@ impl<'q, S: Shape, E> LendingIterator for StridedRefIter<'q, S, E> {
 }
 
 impl<'q, S: Shape, E> LendingIterator for StridedMutIter<'q, S, E> {
-    type Item<'a> = &'a mut E where Self: 'a;
+    type Item<'a>
+        = &'a mut E
+    where
+        Self: 'a;
     #[inline(always)]
     fn next(&'_ mut self) -> Option<Self::Item<'_>> {
         self.index.next().map(|i| &mut self.data[i])
@@ -187,7 +193,10 @@ impl<'q, S: Shape, E> LendingIterator for StridedMutIter<'q, S, E> {
 }
 
 impl<'q, S: Shape, E> LendingIterator for StridedRefIndexIter<'q, S, E> {
-    type Item<'a> = (&'a E, S::Concrete) where Self: 'a;
+    type Item<'a>
+        = (&'a E, S::Concrete)
+    where
+        Self: 'a;
     #[inline(always)]
     fn next(&'_ mut self) -> Option<Self::Item<'_>> {
         self.index
@@ -197,7 +206,10 @@ impl<'q, S: Shape, E> LendingIterator for StridedRefIndexIter<'q, S, E> {
 }
 
 impl<'q, S: Shape, E> LendingIterator for StridedMutIndexIter<'q, S, E> {
-    type Item<'a> = (&'a mut E, S::Concrete) where Self: 'a;
+    type Item<'a>
+        = (&'a mut E, S::Concrete)
+    where
+        Self: 'a;
     #[inline(always)]
     fn next(&'_ mut self) -> Option<Self::Item<'_>> {
         self.index
