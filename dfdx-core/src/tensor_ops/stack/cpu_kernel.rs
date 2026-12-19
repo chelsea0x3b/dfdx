@@ -6,7 +6,7 @@ use crate::{
 use std::vec::Vec;
 
 impl<E: Dtype> super::StackKernel<E> for Cpu {
-    fn forward<S: Shape, Num: Dim>(
+    fn forward<S, Num: Dim>(
         &self,
         num: Num,
         inp: &[Tensor<S, E, Self>],
