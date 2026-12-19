@@ -119,7 +119,7 @@ pub trait OneHotEncode<E: Dtype>: Storage<E> + ZerosTensor<E> + TensorFromVec<E>
         let mut rows = labels.into_iter().peekable();
         let width = rows.peek().map(|row| row.dim()).unwrap_or_default();
         let shape = (batch, width, n);
-        let mut data = std::vec![E::default(); shape.num_elements()];
+        let mut data = vec![E::default(); shape.num_elements()];
         for (i, row) in rows.enumerate() {
             assert_eq!(row.dim(), width, "one-hot rows must have the same length");
             for (j, label) in row.into_iter().enumerate() {
@@ -142,7 +142,7 @@ mod tests {
     fn one_hot_batch_dynamic_and_empty() {
         let dev = Cpu::default();
         let y: Tensor<(usize, usize, usize), f32, _> =
-            dev.one_hot_encode_batch(2, std::vec![std::vec![0, 1], std::vec![1, 2]]);
+            dev.one_hot_encode_batch(2, vec![vec![0, 1], vec![1, 2]]);
         assert_eq!(y.shape(), &(2, 2, 2));
         assert_eq!(y.as_vec(), [1., 0., 0., 1., 0., 1., 0., 0.]);
         let empty: Tensor<(usize, Const<3>, usize), f32, _> =
@@ -156,7 +156,6 @@ mod tests {
     #[test]
     #[should_panic(expected = "one-hot rows must have the same length")]
     fn one_hot_batch_rejects_ragged_rows() {
-        let _: Tensor<_, f32, _> =
-            Cpu::default().one_hot_encode_batch(2, [std::vec![0], std::vec![]]);
+        let _: Tensor<_, f32, _> = Cpu::default().one_hot_encode_batch(2, [vec![0], vec![]]);
     }
 }
