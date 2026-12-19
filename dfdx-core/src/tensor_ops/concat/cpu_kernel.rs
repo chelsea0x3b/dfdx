@@ -4,7 +4,7 @@ use crate::{
 };
 
 impl<E: Dtype> super::ConcatKernel<E> for Cpu {
-    fn forward<A: Shape, B: Shape>(
+    fn forward<A, B: Shape>(
         &self,
         a: &Tensor<A, E, Self>,
         b: &Tensor<B, E, Self>,

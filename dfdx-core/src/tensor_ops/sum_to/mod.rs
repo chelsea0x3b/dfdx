@@ -9,14 +9,14 @@ mod webgpu_kernel;
 use crate::{shapes::*, tensor::*};
 
 pub trait SumKernel<E: Dtype>: Storage<E> {
-    fn forward<Src: Shape, Dst: Shape, Ax: Axes>(
+    fn forward<Src, Dst: Shape, Ax: Axes>(
         &self,
         dst: Dst,
         inp: &Tensor<Src, E, Self>,
     ) -> Result<Tensor<Dst, E, Self>, Error>
     where
-        Src: ReduceShapeTo<Dst, Ax>;
-    fn backward<Src: Shape, Dst: Shape, Ax: Axes>(
+        Src: Shape + ReduceShapeTo<Dst, Ax>;
+    fn backward<Src, Dst: Shape, Ax: Axes>(
         &self,
         dst: Dst,
         inp: &impl Tensorlike<Src, E, Self>,
@@ -24,7 +24,7 @@ pub trait SumKernel<E: Dtype>: Storage<E> {
         grad_out: &Self::Vec,
     ) -> Result<(), Error>
     where
-        Src: ReduceShapeTo<Dst, Ax>;
+        Src: Shape + ReduceShapeTo<Dst, Ax>;
 }
 
 /// Reduction along multiple axes using `sum`.

@@ -7,7 +7,7 @@ use crate::tensor::{
 };
 
 impl<E: Dtype> super::ReplaceDimKernel<E> for Cpu {
-    fn forward<Src: Shape, Dst: Shape, Idx: Shape>(
+    fn forward<Src, Dst: Shape, Idx: Shape>(
         &self,
         inp: &Tensor<Src, E, Self>,
         idx: &Tensor<Idx, usize, Self>,
@@ -46,7 +46,7 @@ impl<E: Dtype> super::ReplaceDimKernel<E> for Cpu {
         Ok(out)
     }
 
-    fn backward<Src: Shape, Dst: Shape, Idx: Shape>(
+    fn backward<Src, Dst: Shape, Idx: Shape>(
         &self,
         inp: &Tensor<Src, E, Self>,
         grad_inp: &mut <Self as Storage<E>>::Vec,
@@ -83,7 +83,7 @@ impl<E: Dtype> super::ReplaceDimKernel<E> for Cpu {
 }
 
 impl<E: Dtype> super::RemoveDimKernel<E> for Cpu {
-    fn forward<Src: Shape, Dst: Shape, Idx: Shape>(
+    fn forward<Src, Dst: Shape, Idx: Shape>(
         &self,
         inp: &Tensor<Src, E, Self>,
         idx: &Tensor<Idx, usize, Self>,
@@ -119,7 +119,7 @@ impl<E: Dtype> super::RemoveDimKernel<E> for Cpu {
         Ok(out)
     }
 
-    fn backward<Src: Shape, Dst: Shape, Idx: Shape>(
+    fn backward<Src, Dst: Shape, Idx: Shape>(
         &self,
         inp: &Tensor<Src, E, Self>,
         grad_inp: &mut <Self as Storage<E>>::Vec,

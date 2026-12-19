@@ -38,6 +38,7 @@
 //! Each axis reducing function has two generic parameters:
 //! 1. The target shape
 //! 2. The axes to reduce along
+//!
 //! **You only need to specify one of these!** Generally it is better practice to specify the
 //! target shape, unless it is ambiguous in which case you should specify the axes.
 //!
@@ -70,6 +71,7 @@
 //! there are two generic parameters to broadcast:
 //! 1. (Required) The target shape
 //! 2. (usually optional) The axes *of the result type* to broadcast
+//!
 //! You'll only need to specify axes if the shape makes the broadcasts ambiguous.
 //!
 //! For example:
@@ -174,6 +176,7 @@ mod huber_error;
 mod ln;
 mod log_softmax;
 mod logsumexp_to;
+mod map;
 mod matmul;
 mod max_to;
 mod maximum;
