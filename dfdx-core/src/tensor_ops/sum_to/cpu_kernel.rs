@@ -7,13 +7,13 @@ use crate::{
 
 #[cfg(feature = "f16")]
 impl super::SumKernel<crate::dtypes::AMP<crate::dtypes::f16>> for Cpu {
-    fn forward<Src: Shape, Dst: Shape, Ax: Axes>(
+    fn forward<Src, Dst: Shape, Ax: Axes>(
         &self,
         dst: Dst,
         inp: &Tensor<Src, crate::dtypes::AMP<crate::dtypes::f16>, Self>,
     ) -> Result<Tensor<Dst, crate::dtypes::AMP<crate::dtypes::f16>, Self>, Error>
     where
-        Src: ReduceShapeTo<Dst, Ax>,
+        Src: Shape + ReduceShapeTo<Dst, Ax>,
     {
         let mut out = self.try_zeros_like(&dst)?;
         if Dst::NUM_DIMS == 0 {
@@ -40,7 +40,7 @@ impl super::SumKernel<crate::dtypes::AMP<crate::dtypes::f16>> for Cpu {
         }
         Ok(out)
     }
-    fn backward<Src: Shape, Dst: Shape, Ax: Axes>(
+    fn backward<Src, Dst: Shape, Ax: Axes>(
         &self,
         _dst: Dst,
         inp: &impl Tensorlike<Src, crate::dtypes::AMP<crate::dtypes::f16>, Self>,
@@ -48,7 +48,7 @@ impl super::SumKernel<crate::dtypes::AMP<crate::dtypes::f16>> for Cpu {
         grad_out: &Self::Vec,
     ) -> Result<(), Error>
     where
-        Src: ReduceShapeTo<Dst, Ax>,
+        Src: Shape + ReduceShapeTo<Dst, Ax>,
     {
         if Dst::NUM_DIMS == 0 {
             debug_assert_eq!(grad_out.len(), 1);
@@ -71,13 +71,13 @@ impl super::SumKernel<crate::dtypes::AMP<crate::dtypes::f16>> for Cpu {
 }
 
 impl<E: Dtype + NotMixedPrecision> super::SumKernel<E> for Cpu {
-    fn forward<Src: Shape, Dst: Shape, Ax: Axes>(
+    fn forward<Src, Dst: Shape, Ax: Axes>(
         &self,
         dst: Dst,
         inp: &Tensor<Src, E, Self>,
     ) -> Result<Tensor<Dst, E, Self>, Error>
     where
-        Src: ReduceShapeTo<Dst, Ax>,
+        Src: Shape + ReduceShapeTo<Dst, Ax>,
     {
         let mut out = self.try_zeros_like(&dst)?;
         if Dst::NUM_DIMS == 0 {
@@ -102,7 +102,7 @@ impl<E: Dtype + NotMixedPrecision> super::SumKernel<E> for Cpu {
         }
         Ok(out)
     }
-    fn backward<Src: Shape, Dst: Shape, Ax: Axes>(
+    fn backward<Src, Dst: Shape, Ax: Axes>(
         &self,
         _dst: Dst,
         inp: &impl Tensorlike<Src, E, Self>,
@@ -110,7 +110,7 @@ impl<E: Dtype + NotMixedPrecision> super::SumKernel<E> for Cpu {
         grad_out: &Self::Vec,
     ) -> Result<(), Error>
     where
-        Src: ReduceShapeTo<Dst, Ax>,
+        Src: Shape + ReduceShapeTo<Dst, Ax>,
     {
         if Dst::NUM_DIMS == 0 {
             debug_assert_eq!(grad_out.len(), 1);
