@@ -38,6 +38,7 @@
 //! Each axis reducing function has two generic parameters:
 //! 1. The target shape
 //! 2. The axes to reduce along
+//!
 //! **You only need to specify one of these!** Generally it is better practice to specify the
 //! target shape, unless it is ambiguous in which case you should specify the axes.
 //!
@@ -70,6 +71,7 @@
 //! there are two generic parameters to broadcast:
 //! 1. (Required) The target shape
 //! 2. (usually optional) The axes *of the result type* to broadcast
+//!
 //! You'll only need to specify axes if the shape makes the broadcasts ambiguous.
 //!
 //! For example:
@@ -170,6 +172,7 @@ mod div;
 mod dropout;
 mod exp;
 mod fast_gelu;
+mod hardswish;
 mod huber_error;
 mod ln;
 mod log_softmax;
@@ -200,6 +203,7 @@ mod sigmoid;
 mod sin;
 mod slice;
 mod softmax;
+mod softplus;
 mod sqrt;
 mod square;
 mod stack;
@@ -237,6 +241,7 @@ pub use exp::exp;
 pub use fast_gelu::fast_gelu;
 #[allow(deprecated)]
 pub use fast_gelu::gelu;
+pub use hardswish::{hardswish, TryHardswish};
 pub use huber_error::huber_error;
 pub use ln::ln;
 pub use log_softmax::log_softmax;
@@ -267,6 +272,7 @@ pub use sigmoid::sigmoid;
 pub use sin::sin;
 pub use slice::slice;
 pub use softmax::softmax;
+pub use softplus::{softplus, TrySoftPlus};
 pub use sqrt::sqrt;
 pub use square::square;
 pub use stack::{AddDim, TryStack};
