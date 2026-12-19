@@ -88,7 +88,7 @@ where
 }
 
 pub trait ConcatKernel<E: Dtype>: Storage<E> {
-    fn forward<A: Shape, B: Shape>(
+    fn forward<A, B: Shape>(
         &self,
         a: &Tensor<A, E, Self>,
         b: &Tensor<B, E, Self>,
